@@ -4,7 +4,7 @@ level: 1
 
 # Laser Challenge
 
-Status of everything in this file: accepted, 2026-12-23. The documentation level (1, light) is accepted too.
+Status of everything in this file: accepted, 2026-12-23, except the lines marked `proposed`. The documentation level (1, light) is accepted too.
 
 ## Context
 
@@ -214,6 +214,20 @@ Lights in the house react to hits. Out of scope: sound, the TV.
   Check: test `make test T=tests/test_effect.py::test_no_effect_lights`
 - EFFECT-004: Outside a run nothing flashes.
   Check: test `make test T=tests/test_effect.py::test_no_flash_outside_run`
+
+`proposed`, 2026-12-23, found while building T3:
+
+- The effect lights are chosen when a run starts. One that is offline then does not flash in that run.
+- Every light in a group with the label flashes and is restored by itself. A light with both labels is only a target.
+- Hits within half a second of each other give one longer flash.
+- A target that was hit, goes offline and comes back flashes the lights again.
+- An effect light that goes offline while it is red stays red until the next hit has flashed, or until someone switches it. The same holds when Home Assistant restarts during a flash.
+- An effect light without colour that is already at full brightness shows nothing.
+- Some lights remember their last colour. One that was off can come on red the next time someone switches it on.
+
+| Setting | Default | Set by |
+| --- | --- | --- |
+| Label `laser_effect` | none | The owner, on each light in Home Assistant that must flash |
 
 ```gherkin
 @EFFECT-001

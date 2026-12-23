@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from home import LABEL, Home, wait_for
+from home import EFFECT_LABEL, LABEL, Home, wait_for
 
 TARGETS = ("light.target_1", "light.target_2", "light.target_3")
 
@@ -16,7 +16,10 @@ def started_home():
     home.wait_until_up()
     home.log_in()
     home.wait_until_started()
-    home.command({"type": "config/label_registry/create", "name": LABEL})
+    home.command(*(
+        {"type": "config/label_registry/create", "name": name}
+        for name in (LABEL, EFFECT_LABEL)
+    ))
     return home
 
 

@@ -46,6 +46,33 @@ automation:
         target:
           entity_id: input_boolean.laser_defaults_set
 
+  - id: laser_flash_on_hit
+    alias: Flash the lights on a laser hit
+    mode: restart
+    trigger:
+      - platform: state
+        entity_id: sensor.laser_targets_left
+        not_from: [unavailable, unknown]
+        not_to: [unavailable, unknown]
+    condition:
+      - condition: template
+        value_template: >-
+          {{ trigger.to_state.state | int < trigger.from_state.state | int
+             and state_attr('sensor.laser_run', 'lights') | count > 0 }}
+    action:
+      - service: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: "{{ state_attr('sensor.laser_run', 'lights') }}"
+        data:
+          rgb_color: [255, 0, 0]
+          brightness: 255
+      - delay:
+          milliseconds: 500
+      - service: scene.turn_on
+        target:
+          entity_id: scene.laser_lights_before_run
+
 template:
   - trigger:
       - platform: homeassistant
@@ -60,6 +87,8 @@ template:
         attributes:
           targets: "{{ trigger.event.data.get('targets', []) if trigger.platform == 'event' else [] }}"
           start: "{{ trigger.event.data.get('start') if trigger.platform == 'event' else none }}"
+          lights: >-
+            {{ trigger.event.data.get('lights', this.attributes.get('lights', [])) if trigger.platform == 'event' else [] }}
 
   - trigger:
       - platform: event
@@ -140,6 +169,19 @@ script:
       - if: *no_online_target
         then: *report_no_targets
       - variables:
+          lights: >-
+            {{ expand(label_entities('laser_effect')) | selectattr('domain', 'eq', 'light')
+               | selectattr('state', 'in', ['on', 'off']) | map(attribute='entity_id')
+               | reject('in', label_entities('laser_target')) | list }}
+      - if:
+          - condition: template
+            value_template: "{{ lights | count > 0 }}"
+        then:
+          - service: scene.create
+            data:
+              scene_id: laser_lights_before_run
+              snapshot_entities: "{{ lights }}"
+      - variables:
           targets: >-
             {{ label_entities('laser_target') | select('match', 'light[.]')
                | select('is_state', ['on', 'off']) | list }}
@@ -154,6 +196,7 @@ script:
               event_data:
                 phase: running
                 targets: "{{ targets }}"
+                lights: "{{ lights }}"
                 start: "{{ start }}"
                 time: "{{ (now().timestamp() - start) | round(0) | int }}"
             - wait_template: "{{ is_state('sensor.laser_targets_left', '0') }}"
@@ -172,6 +215,10 @@ script:
             event_data:
               time: >-
                 {{ (expand(targets) | map(attribute='last_changed') | max | as_timestamp - start) | round(1) }}
+      - &stop_counting_hits
+        event: laser_run
+        event_data:
+          phase: stopping
       - &darken_targets
         service: light.turn_off
         continue_on_error: true
@@ -189,6 +236,7 @@ script:
       - service: script.turn_off
         target:
           entity_id: script.laser_run
+      - *stop_counting_hits
       - *darken_targets
       - *end_run
 
