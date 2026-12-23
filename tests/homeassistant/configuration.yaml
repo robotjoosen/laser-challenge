@@ -15,3 +15,25 @@ light:
     name: Target 2
   - platform: fake_target
     name: Target 3
+    confirms: true
+  - platform: fake_target
+    name: Color lamp
+    color_modes: [color_temp, rgb]
+  - platform: fake_target
+    name: Plain lamp
+    color_modes: [brightness]
+  - platform: fake_target
+    name: Slow lamp
+    color_modes: [color_temp, rgb]
+    delay: 2.2
+  - platform: fake_target
+    name: Waiting lamp
+    color_modes: [color_temp, rgb]
+    confirms: true
+    delay: 3
+  - platform: group
+    name: Room
+    unique_id: room
+    entities:
+      - light.color_lamp
+      - light.plain_lamp

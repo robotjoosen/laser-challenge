@@ -46,6 +46,34 @@ automation:
         target:
           entity_id: input_boolean.laser_defaults_set
 
+  - id: laser_flash_on_hit
+    alias: Flash the lights on a laser hit
+    mode: parallel
+    trigger:
+      - platform: state
+        entity_id: sensor.laser_targets_left
+        not_from: [unavailable, unknown]
+        not_to: [unavailable, unknown]
+    variables:
+      lights: "{{ state_attr('sensor.laser_run', 'lights') }}"
+    condition:
+      - condition: template
+        value_template: "{{ trigger.to_state.state | int < trigger.from_state.state | int }}"
+    action:
+      - variables:
+          hit: "{{ state_attr(this.entity_id, 'last_triggered') | as_timestamp }}"
+      - repeat:
+          for_each: "{{ lights }}"
+          sequence:
+            - service: script.turn_on
+              target:
+                entity_id: script.laser_flash_light
+              data:
+                variables:
+                  light: "{{ repeat.item }}"
+                  hit: "{{ hit }}"
+                  hits: "{{ this.entity_id }}"
+
 template:
   - trigger:
       - platform: homeassistant
@@ -60,6 +88,8 @@ template:
         attributes:
           targets: "{{ trigger.event.data.get('targets', []) if trigger.platform == 'event' else [] }}"
           start: "{{ trigger.event.data.get('start') if trigger.platform == 'event' else none }}"
+          lights: >-
+            {{ trigger.event.data.get('lights', []) if trigger.platform == 'event' else [] }}
 
   - trigger:
       - platform: event
@@ -140,6 +170,25 @@ script:
       - if: *no_online_target
         then: *report_no_targets
       - variables:
+          lights: >-
+            {{ expand(label_entities('laser_effect')) | selectattr('domain', 'eq', 'light')
+               | selectattr('state', 'in', ['on', 'off']) | map(attribute='entity_id')
+               | reject('in', label_entities('laser_target')) | list }}
+      - repeat:
+          for_each: "{{ lights }}"
+          sequence:
+            - variables:
+                scene: "laser_before_run_{{ repeat.item.split('.')[1] }}"
+            - if:
+                - condition: template
+                  value_template: >-
+                    {{ is_state('script.laser_flash_light', 'off') or states['scene.' ~ scene] is none }}
+              then:
+                - service: scene.create
+                  data:
+                    scene_id: "{{ scene }}"
+                    snapshot_entities: "{{ [repeat.item] }}"
+      - variables:
           targets: >-
             {{ label_entities('laser_target') | select('match', 'light[.]')
                | select('is_state', ['on', 'off']) | list }}
@@ -154,6 +203,7 @@ script:
               event_data:
                 phase: running
                 targets: "{{ targets }}"
+                lights: "{{ lights }}"
                 start: "{{ start }}"
                 time: "{{ (now().timestamp() - start) | round(0) | int }}"
             - wait_template: "{{ is_state('sensor.laser_targets_left', '0') }}"
@@ -172,6 +222,10 @@ script:
             event_data:
               time: >-
                 {{ (expand(targets) | map(attribute='last_changed') | max | as_timestamp - start) | round(1) }}
+      - &stop_counting_hits
+        event: laser_run
+        event_data:
+          phase: stopping
       - &darken_targets
         service: light.turn_off
         continue_on_error: true
@@ -182,6 +236,31 @@ script:
         event_data:
           phase: idle
 
+  laser_flash_light:
+    alias: Flash one light for a laser hit
+    icon: mdi:alarm-light
+    mode: parallel
+    max: 100
+    sequence:
+      - service: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: "{{ light }}"
+        data:
+          rgb_color: [255, 0, 0]
+          brightness: 255
+      - repeat:
+          count: 5
+          sequence:
+            - delay:
+                milliseconds: 500
+            - condition: template
+              value_template: "{{ state_attr(hits, 'last_triggered') | as_timestamp == hit }}"
+            - service: scene.turn_on
+              continue_on_error: true
+              target:
+                entity_id: "scene.laser_before_run_{{ light.split('.')[1] }}"
+
   laser_cancel:
     alias: Cancel laser run
     icon: mdi:stop
@@ -189,6 +268,7 @@ script:
       - service: script.turn_off
         target:
           entity_id: script.laser_run
+      - *stop_counting_hits
       - *darken_targets
       - *end_run
 
