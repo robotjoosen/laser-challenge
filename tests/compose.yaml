@@ -1,0 +1,15 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:-stable}
+    volumes:
+      - ./homeassistant/configuration.yaml:/config/configuration.yaml:ro
+      - ./homeassistant/custom_components:/config/custom_components:ro
+      - ../homeassistant/laser_challenge:/config/laser_challenge:ro
+  tests:
+    build: .
+    depends_on:
+      - homeassistant
+    environment:
+      HOME_ASSISTANT: homeassistant:8123
+    volumes:
+      - ..:/project:ro

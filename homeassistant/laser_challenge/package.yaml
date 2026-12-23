@@ -1,0 +1,208 @@
+input_number:
+  laser_countdown:
+    name: Laser countdown
+    icon: mdi:timer-sand
+    min: 1
+    max: 60
+    step: 1
+    mode: box
+    unit_of_measurement: s
+  laser_time_limit:
+    name: Laser time limit
+    icon: mdi:timer-off-outline
+    min: 1
+    max: 60
+    step: 1
+    mode: box
+    unit_of_measurement: min
+
+input_boolean:
+  laser_defaults_set:
+    name: Laser defaults set
+    icon: mdi:cog
+
+automation:
+  - id: laser_set_defaults
+    alias: Set laser defaults once
+    trigger:
+      - platform: homeassistant
+        event: start
+    condition:
+      - condition: state
+        entity_id: input_boolean.laser_defaults_set
+        state: "off"
+    action:
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.laser_countdown
+        data:
+          value: 5
+      - service: input_number.set_value
+        target:
+          entity_id: input_number.laser_time_limit
+        data:
+          value: 10
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.laser_defaults_set
+
+template:
+  - trigger:
+      - platform: homeassistant
+        event: start
+      - platform: event
+        event_type: laser_run
+    sensor:
+      - name: Laser run
+        unique_id: laser_run
+        icon: mdi:target
+        state: "{{ trigger.event.data.phase if trigger.platform == 'event' else 'idle' }}"
+        attributes:
+          targets: "{{ trigger.event.data.get('targets', []) if trigger.platform == 'event' else [] }}"
+          start: "{{ trigger.event.data.get('start') if trigger.platform == 'event' else none }}"
+
+  - trigger:
+      - platform: event
+        event_type: laser_run
+    sensor:
+      - name: Laser time
+        unique_id: laser_time
+        icon: mdi:timer-outline
+        unit_of_measurement: s
+        availability: "{{ 'time' in trigger.event.data }}"
+        state: "{{ trigger.event.data.get('time', 0) }}"
+
+  - trigger:
+      - platform: event
+        event_type: laser_run_finished
+    sensor:
+      - name: Laser last time
+        unique_id: laser_last_time
+        icon: mdi:flag-checkered
+        unit_of_measurement: s
+        state: "{{ trigger.event.data.time }}"
+
+  - trigger:
+      - platform: event
+        event_type: laser_run_finished
+        id: finished
+      - platform: event
+        event_type: laser_new_course
+    sensor:
+      - name: Laser best time
+        unique_id: laser_best_time
+        icon: mdi:trophy
+        unit_of_measurement: s
+        availability: "{{ trigger.id == 'finished' }}"
+        state: >-
+          {% set time = trigger.event.data.get('time', 0) %}
+          {{ [states('sensor.laser_best_time') | float(time), time] | min }}
+
+  - sensor:
+      - name: Laser targets left
+        unique_id: laser_targets_left
+        icon: mdi:bullseye-arrow
+        availability: "{{ is_state('sensor.laser_run', 'running') }}"
+        state: >-
+          {% set targets = state_attr('sensor.laser_run', 'targets') or [] %}
+          {% set start = state_attr('sensor.laser_run', 'start') | as_datetime(none) %}
+          {{ targets | count - expand(targets)
+             | selectattr('state', 'eq', 'off')
+             | selectattr('last_changed', 'gt', start)
+             | list | count }}
+
+script:
+  laser_run:
+    alias: Start laser run
+    icon: mdi:play
+    mode: single
+    max_exceeded: silent
+    sequence:
+      - if: &no_online_target
+          - condition: template
+            value_template: >-
+              {{ label_entities('laser_target') | select('match', 'light[.]')
+                 | select('is_state', ['on', 'off']) | list | count == 0 }}
+        then: &report_no_targets
+          - event: laser_run
+            event_data:
+              phase: no_targets
+          - stop: No target is online
+      - event: laser_run
+        event_data:
+          phase: countdown
+      - service: light.turn_off
+        continue_on_error: true
+        target:
+          label_id: laser_target
+      - delay:
+          seconds: "{{ states('input_number.laser_countdown') | int }}"
+      - if: *no_online_target
+        then: *report_no_targets
+      - variables:
+          targets: >-
+            {{ label_entities('laser_target') | select('match', 'light[.]')
+               | select('is_state', ['on', 'off']) | list }}
+          start: "{{ now().timestamp() }}"
+      - service: light.turn_on
+        continue_on_error: true
+        target:
+          entity_id: "{{ targets }}"
+      - repeat:
+          sequence:
+            - event: laser_run
+              event_data:
+                phase: running
+                targets: "{{ targets }}"
+                start: "{{ start }}"
+                time: "{{ (now().timestamp() - start) | round(0) | int }}"
+            - wait_template: "{{ is_state('sensor.laser_targets_left', '0') }}"
+              timeout:
+                seconds: 1
+          until:
+            - condition: template
+              value_template: >-
+                {{ is_state('sensor.laser_targets_left', '0') or now().timestamp() - start
+                   >= states('input_number.laser_time_limit') | float * 60 }}
+      - if:
+          - condition: template
+            value_template: "{{ is_state('sensor.laser_targets_left', '0') }}"
+        then:
+          - event: laser_run_finished
+            event_data:
+              time: >-
+                {{ (expand(targets) | map(attribute='last_changed') | max | as_timestamp - start) | round(1) }}
+      - &darken_targets
+        service: light.turn_off
+        continue_on_error: true
+        target:
+          label_id: laser_target
+      - &end_run
+        event: laser_run
+        event_data:
+          phase: idle
+
+  laser_cancel:
+    alias: Cancel laser run
+    icon: mdi:stop
+    sequence:
+      - service: script.turn_off
+        target:
+          entity_id: script.laser_run
+      - *darken_targets
+      - *end_run
+
+  laser_new_course:
+    alias: New laser course
+    icon: mdi:map-marker-path
+    sequence:
+      - event: laser_new_course
+
+lovelace:
+  dashboards:
+    laser-challenge:
+      mode: yaml
+      title: Laser Challenge
+      icon: mdi:target
+      show_in_sidebar: true
+      filename: laser_challenge/dashboard.yaml
