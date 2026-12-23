@@ -9,7 +9,7 @@ What it does and why it is built this way: [docs/README.md](docs/README.md).
 You need Home Assistant 2024.4 or later, and a way to put files in its configuration folder, such as the File editor or Samba add-on.
 
 1. Copy the folder `homeassistant/laser_challenge` from this repository into the configuration folder, next to `configuration.yaml`.
-2. Add this to `configuration.yaml`. If there is a `homeassistant:` line already, add only the lines below it:
+2. Add this to `configuration.yaml`. If there is a `homeassistant:` line already, add only the lines below it. If there is a `packages:` line with names below it, add only the last line:
 
    ```yaml
    homeassistant:
@@ -17,7 +17,7 @@ You need Home Assistant 2024.4 or later, and a way to put files in its configura
        laser_challenge: !include laser_challenge/package.yaml
    ```
 
-   If you already have a line such as `packages: !include_dir_named packages`, leave it, and move `package.yaml` to `packages/laser_challenge.yaml` instead. `dashboard.yaml` stays in `laser_challenge`.
+   If you already have a line such as `packages: !include_dir_named packages`, leave it, and move `package.yaml` to `packages/laser_challenge.yaml` instead. `dashboard.yaml` stays in `laser_challenge`. This does not work with `!include_dir_merge_named`.
 3. In **Developer tools > YAML**, select **Check configuration**, and then restart Home Assistant.
 4. In **Settings > Areas, labels & zones > Labels**, make the label `laser_target`.
 5. Give that label to the light of each target: open the light, select the cog, and add the label. Put it on the light itself, not on its device.

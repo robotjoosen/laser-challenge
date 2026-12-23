@@ -127,6 +127,8 @@ The time trial. The player starts it in Home Assistant, on a phone or dashboard.
 `proposed`, 2026-12-23, found while building T2:
 
 - A target that is offline when a run is cancelled or reaches the time limit cannot be switched off. If it comes back with its target light on, that light stays on until the next Start, a hit or Cancel.
+- A target that was hit and then goes offline counts as to be hit again until it is back. If it is offline at the last hit, the run goes on until it returns, and that wait is in the time.
+- When Home Assistant restarts during a run, the target lights stay as they are until the next Start, a hit or Cancel.
 - When every target drops out during the countdown, no run starts and the message of RUN-007 is shown.
 - The settings keep their value when Home Assistant restarts. Both are whole numbers from 1 to 60.
 - Only lights with the label are targets; the label on anything else is ignored.
