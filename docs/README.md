@@ -4,7 +4,7 @@ level: 1
 
 # Laser Challenge
 
-Status of everything in this file: accepted, 2026-12-23, except the lines marked `proposed`. The documentation level (1, light) is accepted too.
+Status of everything in this file: accepted, 2026-12-23. The documentation level (1, light) is accepted too.
 
 ## Context
 
@@ -215,7 +215,7 @@ Lights in the house react to hits. Out of scope: sound, the TV.
 - EFFECT-004: Outside a run nothing flashes.
   Check: test `make test T=tests/test_effect.py::test_no_flash_outside_run`
 
-`proposed`, 2026-12-23, found while building T3:
+`accepted`, 2026-12-23, found while building T3:
 
 - The effect lights are chosen when a run starts. One that is offline then does not flash in that run.
 - Every light in a Home Assistant group with the label flashes and is restored by itself. A group made elsewhere, such as in the Hue app or Zigbee2MQTT, counts as one light, so lights in it that differ may not all come back as they were. A light with both labels is only a target.
