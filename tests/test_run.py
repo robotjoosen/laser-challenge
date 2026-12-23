@@ -5,7 +5,7 @@ import time
 import pytest
 
 from conftest import TARGETS
-from home import wait_for
+from home import LABEL, wait_for
 
 FIRST, SECOND, THIRD = TARGETS
 
@@ -84,6 +84,7 @@ def test_best_time(home):
     wait_for(lambda: float(home.state("sensor.laser_best_time")) == fastest)
     home.restart()
     wait_for(lambda: float(home.state("sensor.laser_best_time")) == fastest)
+    assert float(home.state("input_number.laser_countdown")) == 1
     assert play(home, 1.5) > fastest
     assert float(home.state("sensor.laser_best_time")) == fastest
 
@@ -170,6 +171,19 @@ def test_no_targets_after_countdown(home):
     home.connect(FIRST, online=False)
     wait_for(lambda: home.state("sensor.laser_run") == "no_targets")
     assert home.state("sensor.laser_last_time") == last
+
+
+def test_label_on_something_else(home):
+    """Only lights are targets, whatever else has the label."""
+    home.command({
+        "type": "config/entity_registry/update",
+        "entity_id": "automation.set_laser_defaults_once",
+        "labels": [LABEL],
+    })
+    start(home)
+    assert home.state("sensor.laser_targets_left") == "3"
+    hit(home, *TARGETS)
+    wait_for(lambda: home.state("sensor.laser_run") == "idle", timeout=1)
 
 
 def test_start_twice(home):

@@ -197,3 +197,12 @@ script:
     icon: mdi:map-marker-path
     sequence:
       - event: laser_new_course
+
+lovelace:
+  dashboards:
+    laser-challenge:
+      mode: yaml
+      title: Laser Challenge
+      icon: mdi:target
+      show_in_sidebar: true
+      filename: laser_challenge/dashboard.yaml

@@ -1,0 +1,77 @@
+views:
+  - title: Laser Challenge
+    path: run
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: conditional
+            conditions:
+              - entity: sensor.laser_run
+                state: idle
+            card:
+              type: markdown
+              content: Press Start, then shoot every target that lights up.
+          - type: conditional
+            conditions:
+              - entity: sensor.laser_run
+                state: no_targets
+            card:
+              type: markdown
+              content: >-
+                **No target is online.** Plug in a target, wait until it is online, and press Start again.
+          - type: conditional
+            conditions:
+              - entity: sensor.laser_run
+                state: countdown
+            card:
+              type: markdown
+              content: >-
+                **Get ready.** The targets light up {{ states('input_number.laser_countdown') | int }} seconds after Start.
+          - type: conditional
+            conditions:
+              - entity: sensor.laser_run
+                state: running
+            card:
+              type: horizontal-stack
+              cards:
+                - type: entity
+                  entity: sensor.laser_time
+                  name: Time
+                - type: entity
+                  entity: sensor.laser_targets_left
+                  name: Targets left
+          - type: horizontal-stack
+            cards:
+              - type: button
+                name: Start
+                icon: mdi:play
+                tap_action:
+                  action: call-service
+                  service: script.turn_on
+                  target:
+                    entity_id: script.laser_run
+              - type: button
+                name: Cancel
+                icon: mdi:stop
+                tap_action:
+                  action: call-service
+                  service: script.laser_cancel
+          - type: horizontal-stack
+            cards:
+              - type: markdown
+                content: |-
+                  Last time
+                  {% set time = states('sensor.laser_last_time') %}
+                  # {{ time ~ ' s' if is_number(time) else '–' }}
+              - type: markdown
+                content: |-
+                  Best time
+                  {% set time = states('sensor.laser_best_time') %}
+                  # {{ time ~ ' s' if is_number(time) else '–' }}
+          - type: button
+            name: New course
+            icon: mdi:map-marker-path
+            icon_height: 32px
+            tap_action:
+              action: call-service
+              service: script.laser_new_course
