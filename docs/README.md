@@ -19,7 +19,7 @@ Measure: 3 finished runs within 20 minutes, with at least 3 targets, without any
 
 - Time is the only scarce thing. There is no budget limit and no deadline. A choice that saves building or upkeep beats one that adds features.
 - There is one working pistol. Any other pistol is brought along, and is set up before it can be used.
-- Home Assistant already runs in the house.
+- Home Assistant already runs on its own server in the home network (the owner, 2026-12-23). The game is added to it; this project does not install or host it.
 - The repository is public: no passwords, keys or details of the house in it.
 - Pistols send infrared light from an LED. A pistol with a real infrared laser is not used: the beam is invisible and can damage eyes.
 
@@ -280,3 +280,12 @@ Scenario: Firmware with and without a servo
 - Priority:   low
 - Status:     deferred
 - Resolution: left out of the first version to save time, 2026-12-23
+
+### G-004 The Home Assistant server
+- Area:       context
+- Target:     the installation steps of T2
+- Question:   Which version runs, can files be put in its configuration folder, and are the targets on a network it can reach?
+- Evidence:   the owner says it runs on another server in the network; not looked at
+- Default:    version 2024.4 or later (needed for labels), a configuration folder the owner can write to, and one network for both; a target that is not found by itself is added by its address
+- Priority:   medium
+- Status:     open
