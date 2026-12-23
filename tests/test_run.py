@@ -37,10 +37,9 @@ def play(home, seconds):
     return float(home.state("sensor.laser_last_time"))
 
 
-def test_defaults(started_home):
+def test_defaults(first_settings):
     """A new installation counts down 5 seconds and stops after 10 minutes."""
-    assert float(started_home.state("input_number.laser_countdown")) == 5
-    assert float(started_home.state("input_number.laser_time_limit")) == 10
+    assert first_settings == {"countdown": 5, "time_limit": 10}
 
 
 def test_start_lights_online_targets(home):

@@ -23,7 +23,7 @@ from homeassistant.helpers import config_validation as cv
 
 CONF_COLOR_MODES = "color_modes"
 CONF_CONFIRMS = "confirms"
-NETWORK_DELAY = 0.1
+CONF_DELAY = "delay"
 
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
     {
@@ -32,6 +32,7 @@ PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
             vol.Coerce(ColorMode)
         ],
         vol.Optional(CONF_CONFIRMS, default=False): cv.boolean,
+        vol.Optional(CONF_DELAY, default=0.1): vol.Coerce(float),
     }
 )
 
@@ -46,6 +47,7 @@ async def async_setup_platform(
                 config[CONF_NAME],
                 config[CONF_COLOR_MODES],
                 config[CONF_CONFIRMS],
+                config[CONF_DELAY],
             )
         ]
     )
@@ -58,9 +60,10 @@ class FakeTarget(LightEntity):
     _attr_min_color_temp_kelvin = 2000
     _attr_max_color_temp_kelvin = 6500
 
-    def __init__(self, name, color_modes, confirms):
+    def __init__(self, name, color_modes, confirms, delay):
         """Start online and dark, like a target that was just plugged in."""
         self._confirms = confirms
+        self._delay = delay
         self._attr_name = name
         self._attr_unique_id = name
         self._attr_is_on = False
@@ -108,7 +111,7 @@ class FakeTarget(LightEntity):
             self.async_write_ha_state()
 
         if self._confirms:
-            await asyncio.sleep(NETWORK_DELAY)
+            await asyncio.sleep(self._delay)
             report()
         else:
-            self.hass.loop.call_later(NETWORK_DELAY, report)
+            self.hass.loop.call_later(self._delay, report)

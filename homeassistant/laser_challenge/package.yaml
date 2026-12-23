@@ -67,11 +67,15 @@ automation:
         data:
           rgb_color: [255, 0, 0]
           brightness: 255
-      - delay:
-          milliseconds: 500
-      - service: scene.turn_on
-        target:
-          entity_id: scene.laser_lights_before_run
+      - repeat:
+          count: 5
+          sequence:
+            - delay:
+                milliseconds: 500
+            - service: scene.turn_on
+              continue_on_error: true
+              target:
+                entity_id: scene.laser_lights_before_run
 
 template:
   - trigger:

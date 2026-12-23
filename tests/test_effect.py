@@ -11,6 +11,7 @@ from test_run import hit, lit, start
 
 FIRST, SECOND, THIRD = TARGETS
 COLOR, PLAIN, ROOM = "light.color_lamp", "light.plain_lamp", "light.room"
+SLOW = "light.slow_lamp"
 RED = [255, 0, 0]
 
 
@@ -130,11 +131,34 @@ def test_no_effect_lights(lamps):
     assert float(lamps.state("sensor.laser_last_time")) >= 1
 
 
-@pytest.mark.parametrize("moment_offline", ["before", "during"])
-def test_offline_effect_light(lamps, moment_offline):
-    """EFFECT-003, with a lamp that is offline or drops out."""
-    if moment_offline == "before":
-        lamps.connect(PLAIN, online=False)
+def test_slow_light_restored(lamps):
+    """EFFECT-002, with a lamp that reports its state after the flash."""
+    lamps.label(*TARGETS, effects=(SLOW,))
+    start(lamps)
+    hit(lamps, FIRST)
+    wait_for(lambda: lamps.state(SLOW) == "on", timeout=2)
+    wait_for(lambda: lamps.state(SLOW) == "off", timeout=3)
+    hit(lamps, SECOND, THIRD)
+    wait_for(lambda: lamps.state(SLOW) == "on", timeout=2)
+    wait_for(lambda: lamps.state(SLOW) == "off", timeout=3)
+    time.sleep(3)
+    assert lamps.state(SLOW) == "off"
+
+
+def test_light_offline_at_start(lamps):
+    """EFFECT-003: it does not flash in that run, also when it is back."""
+    lamps.connect(PLAIN, online=False)
+    start(lamps)
+    lamps.connect(PLAIN, online=True)
+    with lamps.watch(COLOR, PLAIN) as changes:
+        hit(lamps, *TARGETS)
+        time.sleep(1.5)
+    assert {state["entity_id"] for state in changes} == {COLOR}
+    assert before_run(lamps)
+
+
+def test_light_drops_out(lamps):
+    """EFFECT-003, with a lamp that goes offline during the run."""
     start(lamps)
     lamps.connect(PLAIN, online=False)
     hit(lamps, FIRST)
@@ -151,6 +175,17 @@ def test_no_flash_outside_run(lamps):
         lamps.call("light.turn_on", entity_id=FIRST)
         wait_for(lambda: lit(lamps) == [FIRST])
         hit(lamps, FIRST)
+        time.sleep(1)
+    assert changes == []
+
+
+def test_no_flash_when_hit_target_drops_out(lamps):
+    """EFFECT-001: only a hit flashes the lamps."""
+    start(lamps)
+    hit(lamps, FIRST)
+    time.sleep(1.5)
+    with lamps.watch(COLOR, PLAIN) as changes:
+        lamps.connect(FIRST, online=False)
         time.sleep(1)
     assert changes == []
 

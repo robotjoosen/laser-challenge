@@ -22,6 +22,10 @@ light:
   - platform: fake_target
     name: Plain lamp
     color_modes: [brightness]
+  - platform: fake_target
+    name: Slow lamp
+    color_modes: [color_temp, rgb]
+    delay: 0.8
   - platform: group
     name: Room
     unique_id: room

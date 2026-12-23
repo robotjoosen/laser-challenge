@@ -23,8 +23,17 @@ def started_home():
     return home
 
 
+@pytest.fixture(scope="session")
+def first_settings(started_home):
+    """Return the settings of a new installation, before a test sets them."""
+    return {
+        name: float(started_home.state(f"input_number.laser_{name}"))
+        for name in ("countdown", "time_limit")
+    }
+
+
 @pytest.fixture
-def home(started_home):
+def home(started_home, first_settings):
     """Return Home Assistant with no run, no best time and 3 dark targets."""
     home = started_home
     home.call("script.laser_cancel")
