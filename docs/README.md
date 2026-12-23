@@ -4,7 +4,7 @@ level: 1
 
 # Laser Challenge
 
-Status of everything in this file: accepted, 2026-12-23, except the lines marked `proposed`. The documentation level (1, light) is accepted too.
+Status of everything in this file: accepted, 2026-12-23. The documentation level (1, light) is accepted too.
 
 ## Context
 
@@ -57,14 +57,14 @@ All accepted on 2026-12-23.
 
 - 0001: Targets run ESPHome instead of the firmware in `mcu/`. ESPHome covers wifi, updates over the air, recording and matching infrared codes, servos and Home Assistant by configuration. Rejected: extending the firmware (every one of those is code to write and maintain) and buying a laser tag set (does not use the pistol, and does not connect to the lights). Evidence: a trial firmware with a made-up pistol code, a light and a servo built for an ESP8266 with ESPHome 2026.12.2 (41% of memory, 32% of flash). It has not run on a board or seen the real pistol.
 - 0002: Home Assistant runs the game, as one package file. Rejected for now: the server in `src/`, which would have to run, be reachable and be connected to the lights. It stays in the repository unused; it can return when scores need more than Home Assistant offers.
-  `proposed`, 2026-12-23: the player's page is a second file next to the package, because Home Assistant reads a page from its own file. The package adds it to the sidebar.
+  `accepted`, 2026-12-23: the player's page is a second file next to the package, because Home Assistant reads a page from its own file. The package adds it to the sidebar.
 - 0003: A target and the game share one thing: the target light. The game switches it on, a hit switches it off. There is no separate hit message, so a hit during a short wifi loss still arrives when the target is back. Cost: a target that restarts during a run comes back dark and counts as hit.
 - 0004: Pistol codes live in one file that every target includes. Adding a pistol means recording its code, adding it there, and updating the targets over the air. Rejected for now: a learning mode on the target, which needs custom code and storage.
 - 0005: Targets and effect lights are chosen with the Home Assistant labels `laser_target` and `laser_effect`, so moving or adding one needs no change to a file.
 
 ## Standards
 
-- `proposed`, 2026-12-23: the game is tested on the oldest version it supports and on the current one: `make test HA_VERSION=2024.4.0` and `make test`.
+- `accepted`, 2026-12-23: the game is tested on the oldest version it supports and on the current one: `make test HA_VERSION=2024.4.0` and `make test`.
 - Everything runs in Docker through `make`: `make test T=<test>`, `make firmware` and `make secrets-check`. Nothing is installed on the host. Game tests run against a real Home Assistant container with simulated target lights.
 - Wifi passwords and API keys live in `secrets.yaml`, which git ignores. `secrets.example.yaml` shows the keys.
 
@@ -124,7 +124,7 @@ The time trial. The player starts it in Home Assistant, on a phone or dashboard.
 - RUN-009: A target that is offline at the start is not part of the run. One that goes offline during the run still counts as to be hit.
   Check: test `make test T=tests/test_run.py::test_offline_target`
 
-`proposed`, 2026-12-23, found while building T2:
+`accepted`, 2026-12-23, found while building T2:
 
 - A target that is offline when a run is cancelled or reaches the time limit cannot be switched off. If it comes back with its target light on, that light stays on until the next Start, a hit or Cancel.
 - A target that was hit and then goes offline counts as to be hit again until it is back. If it is offline at the last hit, the run goes on until it returns, and that wait is in the time.
