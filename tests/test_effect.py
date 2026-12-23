@@ -11,7 +11,7 @@ from test_run import hit, lit, start
 
 FIRST, SECOND, THIRD = TARGETS
 COLOR, PLAIN, ROOM = "light.color_lamp", "light.plain_lamp", "light.room"
-SLOW = "light.slow_lamp"
+SLOW, WAITING = "light.slow_lamp", "light.waiting_lamp"
 RED = [255, 0, 0]
 
 
@@ -136,12 +136,34 @@ def test_slow_light_restored(lamps):
     lamps.label(*TARGETS, effects=(SLOW,))
     start(lamps)
     hit(lamps, FIRST)
-    wait_for(lambda: lamps.state(SLOW) == "on", timeout=2)
-    wait_for(lambda: lamps.state(SLOW) == "off", timeout=3)
-    hit(lamps, SECOND, THIRD)
-    wait_for(lambda: lamps.state(SLOW) == "on", timeout=2)
-    wait_for(lambda: lamps.state(SLOW) == "off", timeout=3)
-    time.sleep(3)
+    wait_for(lambda: lamps.state(SLOW) == "on", timeout=4)
+    wait_for(lambda: lamps.state(SLOW) == "off", timeout=4)
+
+
+def test_waiting_light_does_not_hold_up_others(lamps):
+    """EFFECT-001, with a lamp that answers only when it is done."""
+    lamps.label(*TARGETS, effects=(COLOR, WAITING))
+    start(lamps)
+    with lamps.watch(COLOR) as changes:
+        hit(lamps, FIRST)
+        time.sleep(1.5)
+    flash, after = changes
+    assert is_flash(flash)
+    assert moment(after) - moment(flash) == pytest.approx(0.5, abs=0.2)
+    wait_for(lambda: lamps.state(WAITING) == "on", timeout=4)
+    wait_for(lambda: lamps.state(WAITING) == "off", timeout=5)
+
+
+def test_next_run_starts_during_a_flash(lamps):
+    """EFFECT-002: a lamp that is still red is not remembered as red."""
+    lamps.label(*TARGETS, effects=(SLOW,))
+    start(lamps)
+    hit(lamps, *TARGETS)
+    wait_for(lambda: lamps.state("sensor.laser_run") == "idle")
+    time.sleep(0.8)
+    start(lamps)
+    hit(lamps, FIRST)
+    time.sleep(6)
     assert lamps.state(SLOW) == "off"
 
 

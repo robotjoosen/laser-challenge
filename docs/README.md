@@ -221,9 +221,10 @@ Lights in the house react to hits. Out of scope: sound, the TV.
 - Every light in a group with the label flashes and is restored by itself. A light with both labels is only a target.
 - Hits within half a second of each other give one longer flash.
 - A target that was hit, goes offline and comes back flashes the lights again.
-- The effect lights are put back every half second, up to 2.5 seconds after a hit, because a light that reports its state late is skipped the first time. Such a light is red for longer than half a second. Whoever switches an effect light in that time sees it go back.
+- Each effect light flashes and is put back by itself, so a slow one does not hold up the others. It is put back every half second, five times, because a light that reports its state late is skipped the first time. Such a light is red for longer than half a second. Whoever switches an effect light in that time sees it go back.
+- A run that starts while lights still flash keeps the state they had before the previous run.
 - An effect light that goes offline while it is red, or that reports later than 2.5 seconds, can stay red. A later hit in the same run puts it back, or someone switches it. If it is still red when the next run starts, that is the state it goes back to. The same holds for every effect light when Home Assistant restarts during a flash.
-- An effect light that cannot show red and is already at full brightness shows little or nothing.
+- An effect light with only white tones turns cold white at full brightness. One that is already at full brightness shows little or nothing.
 - Some lights remember their last colour. One that was off can come on red the next time someone switches it on.
 
 | Setting | Default | Set by |

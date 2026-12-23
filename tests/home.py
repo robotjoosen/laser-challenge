@@ -16,6 +16,7 @@ LIGHTS = (
     "light.color_lamp",
     "light.plain_lamp",
     "light.slow_lamp",
+    "light.waiting_lamp",
     "light.room",
 )
 

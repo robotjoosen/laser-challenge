@@ -25,7 +25,12 @@ light:
   - platform: fake_target
     name: Slow lamp
     color_modes: [color_temp, rgb]
-    delay: 0.8
+    delay: 2.2
+  - platform: fake_target
+    name: Waiting lamp
+    color_modes: [color_temp, rgb]
+    confirms: true
+    delay: 3
   - platform: group
     name: Room
     unique_id: room
