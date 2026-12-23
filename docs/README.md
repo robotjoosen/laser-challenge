@@ -284,8 +284,8 @@ Scenario: Firmware with and without a servo
 ### G-004 The Home Assistant server
 - Area:       context
 - Target:     the installation steps of T2
-- Question:   Which version runs, can files be put in its configuration folder, and are the targets on a network it can reach?
-- Evidence:   the owner says it runs on another server in the network; not looked at
-- Default:    version 2024.4 or later (needed for labels), a configuration folder the owner can write to, and one network for both; a target that is not found by itself is added by its address
+- Question:   Which version runs, and will the targets be on a network it can reach?
+- Evidence:   it answers on the home network and has a healthy, supported Supervisor (checked 2026-12-23), so add-ons can put files in its configuration folder; the version is not shown without a login
+- Default:    version 2024.4 or later (needed for labels), and one network for both; a target that is not found by itself is added by its address
 - Priority:   medium
 - Status:     open
