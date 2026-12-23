@@ -22,6 +22,7 @@ def lamps(home):
         home.connect(lamp, online=True)
     home.call("light.turn_on", entity_id=COLOR,
               brightness=102, color_temp_kelvin=2700)
+    home.call("light.turn_on", entity_id=PLAIN, brightness=50)
     home.call("light.turn_off", entity_id=PLAIN)
     time.sleep(0.3)
     wait_for(lambda: before_run(home))

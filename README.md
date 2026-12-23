@@ -24,7 +24,7 @@ You need Home Assistant 2024.4 or later, and a way to put files in its configura
 
 **Laser Challenge** is now in the sidebar.
 
-To let lights in the house flash red on each hit, make a second label, `laser_effect`, and give it to those lights, or to a group of them. Put it on the light itself, not on its device. To stop a light from flashing, remove the label. Changes count from the next run.
+To let lights in the house flash red on each hit, make a second label, `laser_effect`, and give it to those lights, or to a Home Assistant group of them. For a group made in another app, such as Hue, label its lights one by one. Put it on the light itself, not on its device. To stop a light from flashing, remove the label. Changes count from the next run.
 
 ## Play
 

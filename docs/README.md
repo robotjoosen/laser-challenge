@@ -218,11 +218,12 @@ Lights in the house react to hits. Out of scope: sound, the TV.
 `proposed`, 2026-12-23, found while building T3:
 
 - The effect lights are chosen when a run starts. One that is offline then does not flash in that run.
-- Every light in a group with the label flashes and is restored by itself. A light with both labels is only a target.
+- Every light in a Home Assistant group with the label flashes and is restored by itself. A group made elsewhere, such as in the Hue app or Zigbee2MQTT, counts as one light, so lights in it that differ may not all come back as they were. A light with both labels is only a target.
+- Up to 30 effect lights are supported. With more, hits shortly after each other can leave lights red.
 - Hits within half a second of each other give one longer flash.
 - A target that was hit, goes offline and comes back flashes the lights again.
 - Each effect light flashes and is put back by itself, so a slow one does not hold up the others. It is put back every half second, five times, because a light that reports its state late is skipped the first time. Such a light is red for longer than half a second. Whoever switches an effect light in that time sees it go back.
-- A run that starts while lights still flash keeps the state they had before the previous run.
+- A run that starts while lights still flash keeps the state that was last remembered for each light, normally from before the previous run.
 - An effect light that goes offline while it is red, or that reports later than 2.5 seconds, can stay red. A later hit in the same run puts it back, or someone switches it. If it is still red when the next run starts, that is the state it goes back to. The same holds for every effect light when Home Assistant restarts during a flash.
 - An effect light with only white tones turns cold white at full brightness. One that is already at full brightness shows little or nothing.
 - Some lights remember their last colour. One that was off can come on red the next time someone switches it on.
