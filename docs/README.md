@@ -4,7 +4,7 @@ level: 1
 
 # Laser Challenge
 
-Status of everything in this file: proposed, 2026-12-23. The documentation level (1, light) is proposed too.
+Status of everything in this file: accepted, 2026-12-23. The documentation level (1, light) is accepted too.
 
 ## Context
 
@@ -53,7 +53,7 @@ Measure: 3 finished runs within 20 minutes, with at least 3 targets, without any
 
 ## Decisions
 
-All proposed on 2026-12-23.
+All accepted on 2026-12-23.
 
 - 0001: Targets run ESPHome instead of the firmware in `mcu/`. ESPHome covers wifi, updates over the air, recording and matching infrared codes, servos and Home Assistant by configuration. Rejected: extending the firmware (every one of those is code to write and maintain) and buying a laser tag set (does not use the pistol, and does not connect to the lights). Evidence: a trial firmware with a made-up pistol code, a light and a servo built for an ESP8266 with ESPHome 2026.12.2 (41% of memory, 32% of flash). It has not run on a board or seen the real pistol.
 - 0002: Home Assistant runs the game, as one package file. Rejected for now: the server in `src/`, which would have to run, be reachable and be connected to the lights. It stays in the repository unused; it can return when scores need more than Home Assistant offers.
