@@ -1,0 +1,8 @@
+{
+  "domain": "fake_target",
+  "name": "Fake target",
+  "codeowners": [],
+  "documentation": "https://github.com/robotjoosen/laser-challenge",
+  "iot_class": "local_push",
+  "version": "1.0.0"
+}

@@ -1,0 +1,17 @@
+homeassistant:
+  packages:
+    laser_challenge: !include laser_challenge/package.yaml
+
+http:
+api:
+config:
+frontend:
+onboarding:
+
+light:
+  - platform: fake_target
+    name: Target 1
+  - platform: fake_target
+    name: Target 2
+  - platform: fake_target
+    name: Target 3
