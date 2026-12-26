@@ -7,6 +7,7 @@ services:
       - ../homeassistant/laser_challenge:/config/laser_challenge:ro
   tests:
     build: .
+    image: laser-challenge-tests
     depends_on:
       - homeassistant
     environment:
